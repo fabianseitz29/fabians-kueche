@@ -10,7 +10,7 @@ const AUF=['','leicht','mittel','aufwendig'];
 const LS='fabians-kueche-v1';
 const DEF={photos:{},sel:{},ratings:{},pantry:{},struck:{},extras:[],last:{},custom:[],hidden:{},phone:'',defP:2};
 let S=JSON.parse(JSON.stringify(DEF));
-const VER='gh-2';const LOG=[];function log(t){const d=new Date();LOG.push(d.toLocaleTimeString('de-DE')+'.'+String(d.getMilliseconds()).padStart(3,'0')+' '+t);if(LOG.length>10)LOG.shift()}let lastTap={};let lsOk=false,W={loads:0};
+const VER='gh-3';const LOG=[];function log(t){const d=new Date();LOG.push(d.toLocaleTimeString('de-DE')+'.'+String(d.getMilliseconds()).padStart(3,'0')+' '+t);if(LOG.length>10)LOG.shift()}let lastTap={};let lsOk=false,W={loads:0};
 try{const l=JSON.parse(localStorage.getItem(LS)||'null');lsOk=true;if(l)S=Object.assign(S,l)}catch(e){}
 try{const w=JSON.parse(window.name||'{}');if(w&&w.fk){W=w;if(w.s&&(w.s.t||0)>(S.t||0))S=Object.assign(JSON.parse(JSON.stringify(DEF)),w.s)}}catch(e){}
 W.loads=(W.loads||0)+1;function keepName(){try{window.name=JSON.stringify({fk:1,loads:W.loads,s:S})}catch(e){}}keepName();
@@ -22,7 +22,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 
 function parseIng(s){const [m,e,n,b,v]=s.split('|');return{m:m===''?null:parseFloat(m),e:e||'',n:n,b:b||'S',v:v==='v'}}
-const BUILT=RECIPES.map(r=>({...r,ing:r.i.map(parseIng)}));
+function splitIng(i){if(i.m==null&&i.b==='W'&&/,| & | und /.test(i.n))return i.n.split(/,\s*| & | und /).map(x=>x.trim()).filter(Boolean).map(n=>({...i,n:n[0].toUpperCase()+n.slice(1)}));return [i]}
+const BUILT=RECIPES.map(r=>({...r,ing:r.i.flatMap(s=>splitIng(parseIng(s)))}));
 function all(){return BUILT.filter(r=>!S.hidden[r.id]).concat(S.custom)}
 function byId(id){return BUILT.find(r=>r.id===id)||S.custom.find(r=>r.id===id)}
 function rating(r){return S.ratings[r.id]!=null?S.ratings[r.id]:r.r}
@@ -195,13 +196,14 @@ function build(){
  const items=[...map.values()];
  return{buy:items.filter(i=>!isPantryItem(i)),pantry:items.filter(i=>isPantryItem(i))}}
 function msgText(){
- const {buy}=build();const d=new Date().toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
+ const {buy,pantry}=build();const d=new Date().toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
  let t=`🛒 *Einkaufsliste* – ${d}\n`;
  const ids=Object.keys(S.sel).filter(id=>byId(id));
  if(ids.length)t+='\n🍽️ '+ids.map(id=>`${byId(id).n} (${pl(byId(id),S.sel[id])})`).join('\n🍽️ ')+'\n';
  for(const [b,name] of BER){const l=buy.filter(i=>i.b===b&&!S.struck[i.k]);if(!l.length)continue;
   t+=`\n*${name}*\n`+l.map(i=>'• '+(i.m!=null?fmt(i.m,i.e,true)+' ':'')+i.n).join('\n')+'\n'}
  const ex=S.extras.filter(x=>!S.struck['x|'+x]);if(ex.length)t+='\n*Extra*\n'+ex.map(x=>'• '+x).join('\n')+'\n';
+ const chk=[...new Set(pantry.map(i=>i.n))].filter(n=>!/^(salz|wasser)$/i.test(n));if(chk.length)t+='\n🧂 *Vorrat checken:* '+chk.join(', ')+'\n';
  return t.trim()}
 function waHref(){const ph=(S.phone||'').replace(/\D/g,'').replace(/^00/,'');return `https://wa.me/${ph}?text=${encodeURIComponent(msgText())}`}
 function vList(){
@@ -215,7 +217,7 @@ function vList(){
  ${S.extras.length?`<div class="grp">Extra</div>`+S.extras.map(x=>row(x,true)).join(''):''}</div>`:`<div class="empty"><button class="btn pri" id="toRez">Rezepte auswählen</button></div>`}
  <form id="exf" class="row" style="margin-top:14px;flex-wrap:nowrap"><input id="ex" placeholder="Extra dazu, z. B. Milch, Kaffee" aria-label="Extra-Artikel"><button class="btn" type="submit">Dazu</button></form>
  ${has?`<div class="bar"><a class="btn wa" id="wa" href="${esc(waHref())}" target="_blank" rel="noopener">Per WhatsApp senden</a><button class="btn" id="cp">Kopieren</button></div>`:''}
- ${pantry.length?`<details><summary>Vorrat · ${pantry.length} Dinge, die du meist daheim hast</summary><p class="hint">Diese Zutaten stehen nicht auf dem Zettel. Tippe auf „Auf Zettel“, wenn etwas aus ist.</p>
+ ${pantry.length?`<details><summary>Vorrat · ${pantry.length} Dinge, die du meist daheim hast</summary><p class="hint">Diese Zutaten stehen nicht auf dem Zettel. Tippe auf „Auf Zettel“, wenn etwas aus ist. In der WhatsApp-Nachricht stehen sie unten als „Vorrat checken“.</p>
  ${pantry.map(i=>`<div class="it"><span></span><span class="nm">${i.m!=null?esc(fmt(i.m,i.e,true))+' ':''}${esc(i.n)}</span><button class="mini" data-unpan="${esc(i.n)}">Auf Zettel</button></div>`).join('')}</details>`:''}
  ${has?`<button class="btn full" id="rs" style="margin-top:16px">Häkchen & Extras zurücksetzen</button>`:''}
  ${S.phone?'':'<p class="hint" style="margin-top:12px">Tipp: Unter „Mehr“ deine WhatsApp-Nummer eintragen, dann geht die Liste direkt an dich statt erst den Kontakt wählen zu müssen.</p>'}`;
