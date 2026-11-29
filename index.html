@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Küche">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Fabians Küche</title>
+<meta name="theme-color" content="#1f6b4a">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, alltagstauglich, wie ein guter Küchenhelfer – klar, keine Spielerei
+   IDEA: Rezeptkarteikasten + Einkaufszettel am Kühlschrank
+   PICTURE: die Rezeptkarten selbst, darunter der fertige Zettel
+   COLOUR+TYPE: Weiß, Kräutergrün #1f6b4a, Safran #f2b632 als Akzent; DM Serif Display + Inter
+   LAYOUT: eine Spalte fürs Handy, feste Tab-Leiste unten, Details als Sheet */
+:root{color-scheme:light;--bg:#ffffff;--card:#f4f7f5;--ink:#1d1b19;--mute:#5f6b65;--line:#dfe7e2;--green:#1f6b4a;--green-ink:#ffffff;--saf:#f2b632;--wa:#1faa59;--red:#b23a2a;--nav:rgba(255,255,255,.94);--soft:#fdf0cf}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1713;--card:#17231d;--ink:#ecf1ee;--mute:#9db0a6;--line:#26352d;--green:#4fbf8a;--green-ink:#08130d;--red:#ff8a78;--nav:rgba(15,23,19,.94);--soft:#3a3218}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1713;--card:#17231d;--ink:#ecf1ee;--mute:#9db0a6;--line:#26352d;--green:#4fbf8a;--green-ink:#08130d;--red:#ff8a78;--nav:rgba(15,23,19,.94);--soft:#3a3218}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:34px;text-wrap:balance}h2{font-size:24px;margin:24px 0 10px}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 14px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+textarea{min-height:110px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;font-weight:600;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--green);color:var(--green-ink);border-color:transparent}
+.btn.wa{background:var(--wa);color:#fff;border-color:transparent}
+.btn.full{width:100%}.btn.danger{color:var(--red)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;margin:0 -16px;padding-inline:16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--green);color:var(--green-ink);border-color:transparent}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:8px;margin-bottom:12px}
+.cards{display:grid;gap:10px}
+.rc{display:grid;grid-template-columns:64px minmax(0,1fr) 52px;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:10px 12px 10px 10px;border:2px solid transparent}
+.rc.sel{border-color:var(--green)}
+.rc .t{font-weight:600;font-size:17px;line-height:1.25;text-align:left}
+.meta{color:var(--mute);font-size:13px;margin-top:3px;display:flex;gap:6px 10px;flex-wrap:wrap}
+.star{color:#c98a00}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.badge.fav{background:var(--saf);color:#2a1f00;border-color:transparent}
+.add{touch-action:manipulation;width:48px;height:48px;border-radius:50%;background:var(--bg);border:2px solid var(--green);color:var(--green);font-size:26px;font-weight:600;line-height:1;display:grid;place-items:center}
+.rc.sel .add{background:var(--green);color:var(--green-ink);font-size:16px}
+.th{width:64px;height:64px;border-radius:14px;overflow:hidden;display:block;padding:0}.th svg,.th img,.hero svg,.hero img{width:100%;height:100%;display:block;object-fit:cover}
+.hero{height:190px;border-radius:18px;overflow:hidden;margin:6px 0 12px;background:var(--card)}
+.empty{text-align:center;color:var(--mute);padding:40px 12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--nav);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{min-height:58px;font-size:13px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+nav button.on{color:var(--green)}
+nav svg{width:24px;height:24px}
+.cnt[hidden]{display:none}.cnt{position:absolute;top:6px;left:calc(50% + 6px);background:var(--saf);color:#2a1f00;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 24px)}
+.close{float:right;width:44px;height:44px;border-radius:50%;background:var(--card);font-size:22px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.step button{width:44px;height:44px;font-size:22px;font-weight:600}
+.step span{min-width:64px;text-align:center;font-weight:600}
+ul.ing{list-style:none;padding:0;margin:0}
+ul.ing li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+ul.ing .am{font-weight:600;white-space:nowrap;text-align:right}
+ol.steps{padding-left:22px;margin:0}ol.steps li{margin-bottom:10px}
+.note{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px}
+.paper{background:var(--card);border-radius:18px;padding:6px 14px 10px}
+.grp{font-size:13px;font-weight:700;color:var(--green);margin:16px 0 4px}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.it .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--green);display:grid;place-items:center;font-size:14px;color:var(--green-ink)}
+.it.off .box{background:var(--green)}
+.it.off .nm{text-decoration:line-through;color:var(--mute)}
+.it .nm{text-align:left}.it .fr{display:block;font-size:12px;color:var(--mute)}
+.mini{font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:6px 9px;min-height:32px}
+.bar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 70px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:16px;padding:8px;background:var(--nav);backdrop-filter:blur(8px);border-radius:18px}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+.sel-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.x{width:40px;height:40px;border-radius:50%;background:var(--card);font-size:18px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;white-space:nowrap;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.hint{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<nav id="nav">
+ <button data-v="rezepte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Rezepte</button>
+ <button data-v="auswahl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16l-1.5 9h-13z"/><path d="M8 11 12 4l4 7"/></svg>Auswahl<span class="cnt" id="cnt" hidden></span></button>
+ <button data-v="liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>Einkauf</button>
+ <button data-v="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Mehr</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script src="pics.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
