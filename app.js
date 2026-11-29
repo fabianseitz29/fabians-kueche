@@ -1,8 +1,8 @@
 {
 try{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="180" height="180"><rect width="160" height="160" fill="#1f6b4a"/><g transform="translate(0,22)">${PICS.auflauf.s}</g></svg>`;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;c.getContext('2d').drawImage(im,0,0);const u=c.toDataURL('image/png');['apple-touch-icon','icon'].forEach(rel=>{const l=document.createElement('link');l.rel=rel;l.href=u;document.head.appendChild(l)})};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){}
 const BACKEND=(window.KUECHE_BACKEND||'').trim();
-const TAGS={schnell:'Schnell (≤ 30 Min.)',gesund:'Gesund & leicht',festtag:'Festtag',gaeste:'Für Gäste',ofen:'Ofen & Auflauf',pfanne:'Pfanne',eintopf:'Eintopf & Schmorgericht',pasta:'Pasta',veggie:'Vegetarisch',fisch:'Fisch',gefluegel:'Geflügel',fleisch:'Rind & Schwein',hack:'Hackfleisch',mealprep:'Gut vorzukochen',international:'International',bayerisch:'Hausmannskost',fruehling:'Frühling',winter:'Herbst & Winter',rest:'Resteverwertung'};
-const BER=[['G','Obst & Gemüse'],['F','Fleisch & Fisch'],['K','Kühlregal & Käse'],['B','Brot & Backwaren'],['T','Trockenwaren & Konserven'],['TK','Tiefkühl'],['D','Getränke & Wein'],['W','Gewürze & Öl'],['S','Sonstiges']];
+const TAGS={schnell:'Schnell (≤ 30 Min.)',gesund:'Gesund & leicht',festtag:'Festtag',gaeste:'Für Gäste',ofen:'Ofen & Auflauf',pfanne:'Pfanne',eintopf:'Eintopf & Schmorgericht',pasta:'Pasta',veggie:'Vegetarisch',fisch:'Fisch',gefluegel:'Geflügel',fleisch:'Rind & Schwein',hack:'Hackfleisch',mealprep:'Gut vorzukochen',international:'International',bayerisch:'Hausmannskost',fruehling:'Frühling',winter:'Herbst & Winter',rest:'Resteverwertung',dessert:'Desserts',kuchen:'Kuchen & Torten',plaetzchen:'Plätzchen & Kekse',weihnachten:'Weihnachten'};
+const BER=[['G','Obst & Gemüse'],['F','Fleisch & Fisch'],['K','Kühlregal & Käse'],['B','Brot & Backwaren'],['T','Trockenwaren & Konserven'],['TK','Tiefkühl'],['D','Getränke & Wein'],['BA','Backzutaten & Süßes'],['W','Gewürze & Öl'],['S','Sonstiges']];
 const BNAME=Object.fromEntries(BER);
 const WHOLE=['Stk','Zehe','Bund','Dose','Pck','Glas','Stange','Scheiben'];
 const QL={fav:'Favorit',idee:'Deine Idee',vorschlag:'Vorschlag',eigen:'Eigenes'};
@@ -10,7 +10,7 @@ const AUF=['','leicht','mittel','aufwendig'];
 const LS='fabians-kueche-v1';
 const DEF={photos:{},sel:{},ratings:{},pantry:{},struck:{},extras:[],last:{},custom:[],hidden:{},phone:'',defP:2};
 let S=JSON.parse(JSON.stringify(DEF));
-const VER='gh-1';const LOG=[];function log(t){const d=new Date();LOG.push(d.toLocaleTimeString('de-DE')+'.'+String(d.getMilliseconds()).padStart(3,'0')+' '+t);if(LOG.length>10)LOG.shift()}let lastTap={};let lsOk=false,W={loads:0};
+const VER='gh-2';const LOG=[];function log(t){const d=new Date();LOG.push(d.toLocaleTimeString('de-DE')+'.'+String(d.getMilliseconds()).padStart(3,'0')+' '+t);if(LOG.length>10)LOG.shift()}let lastTap={};let lsOk=false,W={loads:0};
 try{const l=JSON.parse(localStorage.getItem(LS)||'null');lsOk=true;if(l)S=Object.assign(S,l)}catch(e){}
 try{const w=JSON.parse(window.name||'{}');if(w&&w.fk){W=w;if(w.s&&(w.s.t||0)>(S.t||0))S=Object.assign(JSON.parse(JSON.stringify(DEF)),w.s)}}catch(e){}
 W.loads=(W.loads||0)+1;function keepName(){try{window.name=JSON.stringify({fk:1,loads:W.loads,s:S})}catch(e){}}keepName();
@@ -28,6 +28,9 @@ function byId(id){return BUILT.find(r=>r.id===id)||S.custom.find(r=>r.id===id)}
 function rating(r){return S.ratings[r.id]!=null?S.ratings[r.id]:r.r}
 function tagsOf(r){const t=[...(r.t||[])];if(r.z<=30&&!t.includes('schnell'))t.unshift('schnell');return t}
 const defPantry=new Map();BUILT.forEach(r=>r.ing.forEach(i=>{if(i.v)defPantry.set(i.n.toLowerCase(),true)}));defPantry.set('butter',true);
+function pl(r,p){return r&&r.pu?p+' '+r.pu:p+' Pers.'}
+function plShort(r,p){return r&&r.pu?p+'×':p+'P'}
+function isPantryItem(i){const k=i.n.toLowerCase();if(S.pantry[k]!=null)return S.pantry[k];if(!defPantry.get(k))return false;return !((i.e==='g'||i.e==='ml')&&i.m>=200)}
 function isPantry(n){const k=n.toLowerCase();return S.pantry[k]!=null?S.pantry[k]:!!defPantry.get(k)}
 
 function frac(x){const w=Math.floor(x+1e-9),f=x-w;let s='';if(f>.2&&f<.3)s='¼';else if(f>.45&&f<.55)s='½';else if(f>.7&&f<.8)s='¾';else if(f>1e-6)return String(Math.round(x*10)/10).replace('.',',');return(w?w:'')+s||'0'}
@@ -126,15 +129,15 @@ function cards(){
  $('#cards').innerHTML=l.length?l.map(r=>{const rt=rating(r),sel=S.sel[r.id];
   return `<div class="rc ${sel?'sel':''}"><button class="th" data-open="${esc(r.id)}" aria-label="${esc(r.n)} öffnen">${pic(r)}</button><button class="t" data-open="${esc(r.id)}">${esc(r.n)}
   <div class="meta"><span>${r.z} Min.</span><span>${AUF[r.a]||''}</span>${rt?`<span class="star">★ ${String(rt).replace('.',',')}</span>`:''}<span class="badge ${r.q==='fav'?'fav':''}">${QL[r.q]||''}</span>${S.last[r.id]?`<span>${ago(S.last[r.id])}</span>`:''}</div></button>
-  <button class="add" data-add="${esc(r.id)}" aria-label="${sel?'Aus Auswahl entfernen':'Zur Auswahl'}">${sel?sel+'P':'+'}</button></div>`}).join(''):'<div class="empty">Nichts gefunden. Filter lockern?</div>';
+  <button class="add" data-add="${esc(r.id)}" aria-label="${sel?'Aus Auswahl entfernen':'Zur Auswahl'}">${sel?esc(plShort(r,sel)):'+'}</button></div>`}).join(''):'<div class="empty">Nichts gefunden. Filter lockern?</div>';
  $('#cards').onclick=e=>{const a=e.target.closest('[data-add]'),o=e.target.closest('[data-open]');
   if(a){toggleSel(a.dataset.add);cards();render0()}else if(o)detail(o.dataset.open)}}
 function render0(){const n=Object.keys(S.sel).filter(id=>byId(id)).length;const c=$('#cnt');c.hidden=!n;c.textContent=n}
-function toggleSel(id){const now=Date.now();if(lastTap[id]&&now-lastTap[id]<700){log('doppelt ignoriert '+id);return}lastTap[id]=now;if(S.sel[id]){delete S.sel[id];log('entfernt '+id);toast('Entfernt')}else{S.sel[id]=S.defP||2;log('dazu '+id+' → '+Object.keys(S.sel).length);toast('Zur Auswahl hinzugefügt')}save()}
+function toggleSel(id){const now=Date.now();if(lastTap[id]&&now-lastTap[id]<700){log('doppelt ignoriert '+id);return}lastTap[id]=now;if(S.sel[id]){delete S.sel[id];log('entfernt '+id);toast('Entfernt')}else{const rr=byId(id);S.sel[id]=rr&&rr.pu?rr.p:(S.defP||2);log('dazu '+id+' → '+Object.keys(S.sel).length);toast('Zur Auswahl hinzugefügt')}save()}
 
 /* ---------- Detail ---------- */
 function detail(id){
- const r=byId(id);if(!r)return;let p=S.sel[id]||S.defP;
+ const r=byId(id);if(!r)return;let p=S.sel[id]||(r.pu?r.p:S.defP);
  const sh=document.createElement('div');sh.className='sheet';sh.innerHTML='<div role="dialog" aria-modal="true"></div>';document.body.appendChild(sh);
  const box=sh.firstChild;
  const close=()=>{sh.remove();pendingUI=false;render()};
@@ -145,7 +148,7 @@ function detail(id){
   <div class="meta" style="margin:8px 0 14px"><span>${r.z} Min.</span><span>${AUF[r.a]||''}</span><span class="badge ${r.q==='fav'?'fav':''}">${QL[r.q]||''}</span>${S.last[id]?`<span>${ago(S.last[id])}</span>`:''}</div>
   <div class="chips" style="padding-bottom:6px">${tagsOf(r).map(t=>`<span class="chip" style="min-height:30px;display:inline-flex;align-items:center;font-size:13px">${esc(TAGS[t]||t)}</span>`).join('')}</div>
   <div class="row" style="justify-content:space-between;margin:10px 0">
-   <div class="step"><button data-p="-1" aria-label="Weniger">−</button><span>${p} Pers.</span><button data-p="1" aria-label="Mehr">+</button></div>
+   <div class="step"><button data-p="-1" aria-label="Weniger">−</button><span>${esc(pl(r,p))}</span><button data-p="1" aria-label="Mehr">+</button></div>
    <button class="btn ${sel?'':'pri'}" id="tg">${sel?'In der Auswahl ✓':'Zur Auswahl'}</button></div>
   <h2>Zutaten</h2><ul class="ing">${r.ing.map(i=>`<li><span>${esc(i.n)}${isPantry(i.n)?' <span class="hint">· Vorrat</span>':''}</span><span class="am">${esc(amount(i,r,p,false))}</span></li>`).join('')}</ul>
   <h2>Zubereitung</h2><ol class="steps">${(r.s||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
@@ -170,7 +173,7 @@ function vSel(){
  const ids=Object.keys(S.sel).filter(id=>byId(id));
  $('#main').innerHTML=`<h1>Deine Auswahl</h1><p class="sub">${ids.length?ids.length+' Gerichte · Portionen pro Gericht anpassen':'Noch nichts ausgewählt'}</p>
  ${ids.length?`<div>${ids.map(id=>{const r=byId(id);return `<div class="sel-row"><button class="t" data-open="${esc(id)}" style="text-align:left;font-weight:600">${esc(r.n)}<div class="meta">${r.z} Min.</div></button>
- <div class="step"><button data-id="${esc(id)}" data-p="-1" aria-label="Weniger">−</button><span>${S.sel[id]} P.</span><button data-id="${esc(id)}" data-p="1" aria-label="Mehr">+</button></div>
+ <div class="step"><button data-id="${esc(id)}" data-p="-1" aria-label="Weniger">−</button><span>${esc(r.pu?S.sel[id]+'×':S.sel[id]+' P.')}</span><button data-id="${esc(id)}" data-p="1" aria-label="Mehr">+</button></div>
  <button class="x" data-rm="${esc(id)}" aria-label="Entfernen">×</button></div>`}).join('')}</div>
  <div style="display:grid;gap:10px;margin-top:20px"><button class="btn pri full" id="toList">Einkaufsliste ansehen</button><button class="btn full" id="clr">Auswahl leeren</button></div>`
  :`<div class="empty">Tippe bei den Rezepten auf <b>+</b>, um Gerichte für die Woche auszuwählen.<br><br><button class="btn pri" id="toRez">Zu den Rezepten</button></div>`}`;
@@ -190,12 +193,12 @@ function build(){
    if(!it){it={k,n:i.n,e:i.e,b:i.b,m:null,from:new Set()};map.set(k,it)}
    if(i.m!=null)it.m=(it.m||0)+i.m*p/r.p;it.from.add(r.n)}}
  const items=[...map.values()];
- return{buy:items.filter(i=>!isPantry(i.n)),pantry:items.filter(i=>isPantry(i.n))}}
+ return{buy:items.filter(i=>!isPantryItem(i)),pantry:items.filter(i=>isPantryItem(i))}}
 function msgText(){
  const {buy}=build();const d=new Date().toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
  let t=`🛒 *Einkaufsliste* – ${d}\n`;
  const ids=Object.keys(S.sel).filter(id=>byId(id));
- if(ids.length)t+='\n🍽️ '+ids.map(id=>`${byId(id).n} (${S.sel[id]} P.)`).join('\n🍽️ ')+'\n';
+ if(ids.length)t+='\n🍽️ '+ids.map(id=>`${byId(id).n} (${pl(byId(id),S.sel[id])})`).join('\n🍽️ ')+'\n';
  for(const [b,name] of BER){const l=buy.filter(i=>i.b===b&&!S.struck[i.k]);if(!l.length)continue;
   t+=`\n*${name}*\n`+l.map(i=>'• '+(i.m!=null?fmt(i.m,i.e,true)+' ':'')+i.n).join('\n')+'\n'}
  const ex=S.extras.filter(x=>!S.struck['x|'+x]);if(ex.length)t+='\n*Extra*\n'+ex.map(x=>'• '+x).join('\n')+'\n';
