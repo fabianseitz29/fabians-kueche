@@ -1,14 +1,15 @@
 /**
  * Fabians Küche – Backend für die gemeinsame Auswahl & Einkaufsliste.
- * Läuft als Google-Apps-Script-Web-App, gebunden an das Google Sheet "Fabians Küche".
+ * Läuft als Google-Apps-Script-Web-App und speichert im Google Sheet "Fabians Küche".
  * Speichert den gemeinsamen Stand als JSON im Tabellenblatt "Daten" (auf mehrere Zellen verteilt).
  */
+const SPREADSHEET_ID = '1lp-5cv_fF8ZHTul0XwhrwwVR9K_ctV_KbP6iT4Y6SeA'; // Google Sheet "Fabians Küche"
 const SHEET_NAME = 'Daten';
 const CHUNK = 40000; // Zeichen pro Zelle (Limit 50.000)
 const SECTIONS = ['sel', 'ratings', 'struck', 'extras', 'last', 'custom', 'hidden', 'pantry'];
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) sh = ss.insertSheet(SHEET_NAME);
   return sh;
